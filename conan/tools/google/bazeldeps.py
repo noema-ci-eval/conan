@@ -10,6 +10,32 @@ from conan.internal.model.pkg_type import PackageType
 from conan.internal.util.files import save
 
 
+def _relativize_path(path, package_folder_pattern):
+    """Relativize a path with regard to a package folder pattern.
+
+    This is a lightweight module-level helper used by unit tests.
+    It keeps the same semantics as the internal generator method.
+    """
+    if not path:
+        return path
+
+    path_ = path.replace("\\", "/").replace("/./", "/")
+    pattern_ = package_folder_pattern.replace("\\", "/").replace("/./", "/")
+
+    # If no pattern is provided, keep the original path untouched.
+    # This matches historical behavior and unit-test expectations.
+    if not pattern_:
+        return path
+
+    match = re.match(pattern_, path_)
+    if match:
+        matching = match[0]
+        if path_.startswith(matching):
+            path_ = path_.replace(matching, "").strip("/")
+            return path_.strip("./") or "./"
+    return path
+
+
 class _BazelDepBuildGenerator:
     """
     This class creates the BUILD.bazel for each dependency where it's declared all the
