@@ -33,4 +33,22 @@ class TestMesonBase(unittest.TestCase):
             self.assertIn("main _MSVC_LANG2014", self.t.out)
         elif platform.system() == "Linux":
             self.assertIn(f"main {arch_macro['gcc'][host_arch]} defined", self.t.out)
-            self.assertIn("main __GNUC__9", self.t.out)
+
+            # GCC version is not stable across CI images (e.g., __GNUC__9 vs __GNUC__13),
+            # but we still want to validate the compiled macro values.
+            # Extract the reported __GNUC__/<minor> from the output and ensure they match
+            # for both translation units (main and hello).
+            import re
+
+            m_major = re.search(r"main __GNUC__(\d+)", self.t.out)
+            m_minor = re.search(r"main __GNUC_MINOR__(\d+)", self.t.out)
+            h_major = re.search(r"hello __GNUC__(\d+)", self.t.out)
+            h_minor = re.search(r"hello __GNUC_MINOR__(\d+)", self.t.out)
+
+            self.assertIsNotNone(m_major, self.t.out)
+            self.assertIsNotNone(m_minor, self.t.out)
+            self.assertIsNotNone(h_major, self.t.out)
+            self.assertIsNotNone(h_minor, self.t.out)
+
+            self.assertEqual(m_major.group(1), h_major.group(1), self.t.out)
+            self.assertEqual(m_minor.group(1), h_minor.group(1), self.t.out)
