@@ -126,6 +126,14 @@ class ConfigAPI:
         """
         return BUILT_IN_CONFS
 
+    @staticmethod
+    def global_conf_list():
+        """Backward-compatible alias for conan_api.config.global_conf_list().
+
+        Some CLI commands and tests still use the older name.
+        """
+        return BUILT_IN_CONFS
+
     def clean(self):
         """ reset the Conan home folder to a clean state, removing all the user
         custom configuration, custom files, and resetting modified files
